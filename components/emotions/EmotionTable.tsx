@@ -27,6 +27,8 @@ export default function EmotionTable() {
   const [selectedCell, setSelectedCell] = useState<SelectedCell | null>(null);
 
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set());
+  // Subgroups whose columns are sorted by number of papers, keyed "panelId/groupId".
+  const [sortedColumnGroups, setSortedColumnGroups] = useState<Set<string>>(() => new Set());
   const { collapsedPanels, togglePanel } = useCollapsedPanels();
   const panelOrder = usePanelOrder();
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
@@ -51,6 +53,15 @@ export default function EmotionTable() {
     setHoveredRowId(null);
     setHoveredColumnId(null);
     setCollapsedGroups((previous) => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
+  function toggleColumnGroupSort(key: string) {
+    setSortedColumnGroups((previous) => {
       const next = new Set(previous);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -129,6 +140,8 @@ export default function EmotionTable() {
                       selectedKey={selectedCell?.key ?? null}
                       onSelectCell={setSelectedCell}
                       onCollapse={() => togglePanel(superGroup.id)}
+                      sortedGroups={sortedColumnGroups}
+                      onToggleGroupSort={toggleColumnGroupSort}
                     />
                   )}
                 </DraggablePanel>
