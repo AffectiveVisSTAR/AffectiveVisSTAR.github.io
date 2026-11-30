@@ -1,6 +1,6 @@
 import { useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { COLUMN_DESCRIPTIONS, columnLabel } from "@/lib/columns";
-import { countMarked, isFaded, isMarked } from "@/lib/data";
+import { countMarked, isFaded, isMarked, isOrderedByCount, sortColumnsByCount } from "@/lib/data";
 import type { Paper, SortState, SuperGroup } from "@/lib/types";
 import Cell from "./Cell";
 import ColumnDescriptionTooltip from "./ColumnDescriptionTooltip";
@@ -9,11 +9,12 @@ import {
   GROUP_GAP,
   LABEL_HEIGHT,
   ROW_HEIGHT,
-  SUBGROUP_HEIGHT,
   groupWidth,
+  groupWidthWithIcon,
   tint,
 } from "./layout";
 import PanelTitleBar from "./PanelTitleBar";
+import SubgroupHeader, { subgroupKey } from "./SubgroupHeader";
 
 type GroupPanelProps = {
   superGroup: SuperGroup;
@@ -27,11 +28,14 @@ type GroupPanelProps = {
   sort: SortState;
   onSort: (key: string) => void;
   onCollapse: () => void;
+  sortedGroups: Set<string>;
+  onToggleGroupSort: (key: string) => void;
 };
 
 // One colored panel: a header with panel name, subgroups and rotated column names,
 // and below it one row of squares per paper.
 // Clicking a column name puts the papers marked in that column at the top.
+// Clicking a subgroup name sorts its columns by number of papers, most papers first.
 // Clicking a row opens that paper in the side panel.
 export default function GroupPanel({
   superGroup,
@@ -45,12 +49,28 @@ export default function GroupPanel({
   sort,
   onSort,
   onCollapse,
+  sortedGroups,
+  onToggleGroupSort,
 }: GroupPanelProps) {
-  const { label, color, groups } = superGroup;
+  const { label, color, groups: originalGroups } = superGroup;
   // Keep column totals cached while the hovered row changes.
   const articleCounts = useMemo(() => new Map(
-    groups.flatMap((group) => group.columns.map((column) => [column, countMarked(papers, column)] as const)),
-  ), [groups, papers]);
+    originalGroups.flatMap((group) => group.columns.map((column) => [column, countMarked(papers, column)] as const)),
+  ), [originalGroups, papers]);
+  // Sorted subgroups show their columns from most to fewest papers; ties keep the original order.
+  const groups = useMemo(() => originalGroups.map((group) => (
+    sortedGroups.has(subgroupKey(superGroup.id, group.id))
+      ? { ...group, columns: sortColumnsByCount(group.columns, articleCounts) }
+      : group
+  )), [originalGroups, sortedGroups, superGroup.id, articleCounts]);
+  // A subgroup shows the sort icon when sorting changes its order, or while it is sorted.
+  const showsSortIcon = (index: number) =>
+    sortedGroups.has(subgroupKey(superGroup.id, originalGroups[index].id))
+    || !isOrderedByCount(originalGroups[index].columns, articleCounts);
+  // Used in every band (subgroup name, column names and rows) so they stay aligned.
+  const widths = groups.map((group, index) => (
+    showsSortIcon(index) ? groupWidthWithIcon(group, groupWidth(group)) : groupWidth(group)
+  ));
   const [tooltip, setTooltip] = useState<{ description: string; x: number; y: number } | null>(null);
 
   function handleTooltipPointer(event: ReactMouseEvent<HTMLElement>, description: string | undefined) {
@@ -65,14 +85,16 @@ export default function GroupPanel({
         <PanelTitleBar label={label} color={color} onCollapse={onCollapse} />
 
         <div className="flex px-1" style={{ gap: GROUP_GAP, backgroundColor: tint(color, "66") }}>
-          {groups.map((group) => (
-            <div
+          {groups.map((group, index) => (
+            <SubgroupHeader
               key={group.id}
-              className="flex items-center justify-center text-center text-xs leading-tight text-neutral-800"
-              style={{ width: groupWidth(group), height: SUBGROUP_HEIGHT }}
-            >
-              {group.label}
-            </div>
+              label={group.label}
+              width={widths[index]}
+              sortable={!isOrderedByCount(originalGroups[index].columns, articleCounts)}
+              sorted={sortedGroups.has(subgroupKey(superGroup.id, group.id))}
+              onToggleSort={() => onToggleGroupSort(subgroupKey(superGroup.id, group.id))}
+              hoverBleed={GROUP_GAP / 2}
+            />
           ))}
         </div>
 
@@ -80,8 +102,8 @@ export default function GroupPanel({
           className="flex border-b border-neutral-200 px-1"
           style={{ gap: GROUP_GAP, height: LABEL_HEIGHT }}
         >
-          {groups.map((group) => (
-            <div key={group.id} className="flex justify-center" style={{ width: groupWidth(group) }}>
+          {groups.map((group, index) => (
+            <div key={group.id} className="flex justify-center" style={{ width: widths[index] }}>
               {group.columns.map((column) => {
                 const articleCount = articleCounts.get(column)!;
                 const description = group.id === "emotion-linked-to" ? COLUMN_DESCRIPTIONS[column] : undefined;
@@ -149,8 +171,8 @@ export default function GroupPanel({
               height: ROW_HEIGHT,
             }}
           >
-            {groups.map((group) => (
-              <div key={group.id} className="flex justify-center" style={{ width: groupWidth(group) }}>
+            {groups.map((group, index) => (
+              <div key={group.id} className="flex justify-center" style={{ width: widths[index] }}>
                 {group.columns.map((column) => (
                   <Cell
                     key={column}

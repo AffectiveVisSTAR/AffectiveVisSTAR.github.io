@@ -1,7 +1,7 @@
 import { useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { COLUMN_DESCRIPTIONS, columnLabel } from "@/lib/columns";
 import type { Paper, SuperGroup } from "@/lib/types";
-import { countMarked } from "@/lib/data";
+import { countMarked, isOrderedByCount, sortColumnsByCount } from "@/lib/data";
 import { groupKey, getEmotionPapers, type EmotionDisplayGroup } from "@/lib/emotion-layout";
 import type { SelectedCell } from "./PaperPanel";
 import ColumnDescriptionTooltip from "../corpus/ColumnDescriptionTooltip";
@@ -12,11 +12,12 @@ import {
   GROUP_GAP,
   LABEL_HEIGHT,
   ROW_HEIGHT,
-  SUBGROUP_HEIGHT,
   groupWidth,
+  groupWidthWithIcon,
   tint,
 } from "../corpus/layout";
 import PanelTitleBar from "../corpus/PanelTitleBar";
+import SubgroupHeader, { subgroupKey } from "../corpus/SubgroupHeader";
 
 type GroupPanelProps = {
   superGroup: SuperGroup;
@@ -29,6 +30,8 @@ type GroupPanelProps = {
   selectedKey: string | null;
   onSelectCell: (cell: SelectedCell) => void;
   onCollapse: () => void;
+  sortedGroups: Set<string>;
+  onToggleGroupSort: (key: string) => void;
 };
 
 // Fixed colour strength based on the number of unique papers.
@@ -57,6 +60,7 @@ function heatmapColor(hex: string, count: number, dimmed: boolean): string {
 }
 
 // Corpus-style headers with numeric emotion counts shown as heatmap squares.
+// Clicking a subgroup name sorts its columns by number of papers, most papers first.
 export default function EmotionGroupPanel({
   superGroup,
   groups: rowGroups,
@@ -68,12 +72,31 @@ export default function EmotionGroupPanel({
   selectedKey,
   onSelectCell,
   onCollapse,
+  sortedGroups,
+  onToggleGroupSort,
 }: GroupPanelProps) {
-  const { label, color, groups } = superGroup;
+  const { label, color, groups: originalGroups } = superGroup;
+  const articleCounts = useMemo(() => new Map(
+    originalGroups.flatMap((group) => group.columns.map((column) => [column, countMarked(papers, column)] as const)),
+  ), [originalGroups, papers]);
+  // Sorted subgroups show their columns from most to fewest papers; ties keep the original order.
+  const groups = useMemo(() => originalGroups.map((group) => (
+    sortedGroups.has(subgroupKey(superGroup.id, group.id))
+      ? { ...group, columns: sortColumnsByCount(group.columns, articleCounts) }
+      : group
+  )), [originalGroups, sortedGroups, superGroup.id, articleCounts]);
+  // A subgroup shows the sort icon when sorting changes its order, or while it is sorted.
+  const showsSortIcon = (index: number) =>
+    sortedGroups.has(subgroupKey(superGroup.id, originalGroups[index].id))
+    || !isOrderedByCount(originalGroups[index].columns, articleCounts);
   const sourcePanel = superGroup.id === "sources";
   const groupGap = sourcePanel ? 2 : GROUP_GAP;
   const panelGroupWidth = (group: { columns: string[] }) =>
     sourcePanel ? group.columns.length * COLUMN_WIDTH : groupWidth(group);
+  // Used in every band (subgroup name, column names and rows) so they stay aligned.
+  const widths = groups.map((group, index) => (
+    showsSortIcon(index) ? groupWidthWithIcon(group, panelGroupWidth(group)) : panelGroupWidth(group)
+  ));
   const [tooltip, setTooltip] = useState<{ description: string; x: number; y: number } | null>(null);
 
   function handleTooltipPointer(event: ReactMouseEvent<HTMLDivElement>, description: string | undefined) {
@@ -106,14 +129,16 @@ export default function EmotionGroupPanel({
         <PanelTitleBar label={label} color={color} onCollapse={onCollapse} />
 
         <div className="flex px-1" style={{ gap: groupGap, backgroundColor: tint(color, "66") }}>
-          {groups.map((group) => (
-            <div
+          {groups.map((group, index) => (
+            <SubgroupHeader
               key={group.id}
-              className="flex items-center justify-center text-center text-xs leading-tight text-neutral-800"
-              style={{ width: panelGroupWidth(group), height: SUBGROUP_HEIGHT }}
-            >
-              {group.label}
-            </div>
+              label={group.label}
+              width={widths[index]}
+              sortable={!isOrderedByCount(originalGroups[index].columns, articleCounts)}
+              sorted={sortedGroups.has(subgroupKey(superGroup.id, group.id))}
+              onToggleSort={() => onToggleGroupSort(subgroupKey(superGroup.id, group.id))}
+              hoverBleed={groupGap / 2}
+            />
           ))}
         </div>
 
@@ -121,10 +146,10 @@ export default function EmotionGroupPanel({
           className="flex border-b border-neutral-200 px-1"
           style={{ gap: groupGap, height: LABEL_HEIGHT }}
         >
-          {groups.map((group) => (
-            <div key={group.id} className="flex justify-center" style={{ width: panelGroupWidth(group) }}>
+          {groups.map((group, index) => (
+            <div key={group.id} className="flex justify-center" style={{ width: widths[index] }}>
               {group.columns.map((column) => {
-                const articleCount = countMarked(papers, column);
+                const articleCount = articleCounts.get(column)!;
                 const description = group.id === "emotion-linked-to" ? COLUMN_DESCRIPTIONS[column] : undefined;
 
                 return (
@@ -177,8 +202,8 @@ export default function EmotionGroupPanel({
               >
                 <td className={index === 0 ? "border-t border-slate-300 p-0" : "p-0"}>
                   <div className="flex px-1" style={{ gap: groupGap, height: ROW_HEIGHT }}>
-                    {groups.map((group) => (
-                      <div key={group.id} className="flex justify-center" style={{ width: panelGroupWidth(group) }}>
+                    {groups.map((group, index) => (
+                      <div key={group.id} className="flex justify-center" style={{ width: widths[index] }}>
                         {group.columns.map((column) => {
                           const articles = articlesByRow.get(groupKey(category, row.id))!.get(column)!;
                           const count = articles.length;

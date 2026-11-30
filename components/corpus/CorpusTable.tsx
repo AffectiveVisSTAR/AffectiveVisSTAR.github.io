@@ -23,6 +23,8 @@ export default function CorpusTable() {
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<SortState>(null);
   const [query, setQuery] = useState("");
+  // Subgroups whose columns are sorted by number of papers, keyed "panelId/groupId".
+  const [sortedGroups, setSortedGroups] = useState<Set<string>>(new Set());
   const { collapsedPanels, togglePanel } = useCollapsedPanels();
   const panelOrder = usePanelOrder();
 
@@ -42,6 +44,15 @@ export default function CorpusTable() {
 
   if (error) {
     return <p className="p-4 text-sm text-red-700">{error}</p>;
+  }
+
+  function toggleGroupSort(key: string) {
+    setSortedGroups((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   }
 
   // Every panel gets the same filtered and sorted list, so the rows stay lined up.
@@ -85,6 +96,8 @@ export default function CorpusTable() {
                   // Clicking a classification column cycles: marked papers first → marked papers last → no sorting.
                   onSort={(key) => setSort(nextSort(sort, key))}
                   onCollapse={() => togglePanel(superGroup.id)}
+                  sortedGroups={sortedGroups}
+                  onToggleGroupSort={toggleGroupSort}
                 />
               )}
             </DraggablePanel>

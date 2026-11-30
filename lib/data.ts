@@ -83,6 +83,16 @@ export function countMarked(papers: Paper[], key: string): number {
   return papers.filter((paper) => isMarked(paper, key)).length;
 }
 
+// Columns ordered from most to fewest papers. Ties keep their original order.
+export function sortColumnsByCount(columns: string[], counts: Map<string, number>): string[] {
+  return [...columns].sort((a, b) => counts.get(b)! - counts.get(a)!);
+}
+
+// True when the columns already go from most to fewest papers, so sorting would change nothing.
+export function isOrderedByCount(columns: string[], counts: Map<string, number>): boolean {
+  return columns.every((column, index) => index === 0 || counts.get(columns[index - 1])! >= counts.get(column)!);
+}
+
 // Filters on the metadata fields (author, year, nickname). Case-insensitive.
 export function filterPapers(papers: Paper[], query: string): Paper[] {
   const q = query.trim().toLowerCase();
