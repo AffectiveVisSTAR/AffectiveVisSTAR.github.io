@@ -18,6 +18,14 @@ Copy this block and fill it in:
 ```
 
 ---
+## 2026-11-30 – Sort subcategory columns by number of papers
+- **Who:** Aimee Hong
+- **Tool:** Claude Code (Opus 5.5)
+- **Purpose:** Click a subcategory title to sort its columns from most to fewest papers, on both pages.
+- **What the AI did:** Added the sorting and a ⇅/▼ icon next to the subcategory titles, mainly in `SubgroupHeader.tsx`, `GroupPanel.tsx` and `EmotionGroupPanel.tsx`. Ran lint and checked the pages in the browser.
+- **What we did / verified:** I described the feature with a screenshot and approved the plan. I tested each version locally and checked that everything worked as it should. When I found things that looked wrong, I asked for adjustments: the header looked messy, the icon showed even when the columns were already in order, the hover color did not cover the whole cell, and there was not always room for the icon. I also asked for the same feature on the Emotions page. I committed myself.
+- **Link:** [Issue #90](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/90)
+
 ## 2026-11-27 – Sort marked papers to the bottom on second click
 - **Who:** Aimee Hong
 - **Tool:** Claude Code (Opus 5.5)
