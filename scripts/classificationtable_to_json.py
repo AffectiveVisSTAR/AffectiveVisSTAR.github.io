@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from io import StringIO
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 import ssl
 import certifi
 import urllib.request
@@ -61,11 +61,13 @@ def select_sheet_columns(
     column_aliases = {
         "Sense-Making": "Sense-Making/Reflection",
         "Core Design Element: Typography": "Core Design Element: Typograhpy",
+        "High-Level Design Element: Overall Design": "High-Level Design Element: Design Aesthetics",
         "Storytelling Technique: Plot & Temporality": "Storytelling Technique: Plot & Temporatlity",
     }
     for desired in desired_columns:
         sheet_name = column_aliases.get(desired, desired)
-        actual = norm_to_actual.get(normalize_col_name(sheet_name))
+        actual = (norm_to_actual.get(normalize_col_name(desired))
+                  or norm_to_actual.get(normalize_col_name(sheet_name)))
         if actual is None:
             missing.append(desired)
         else:
@@ -106,9 +108,11 @@ def parse_multi_value_cell(value: object) -> list[str]:
     return cleaned
 
 
-def google_sheets_csv_url(sheet_url: str, sheet_name: str) -> str:
+def google_sheets_csv_url(
+    sheet_url: str, sheet_name: str, sheet_gid: str | None = None,
+) -> str:
     parsed = urlparse(sheet_url)
-    if "docs.google.com" not in parsed.netloc:
+    if parsed.scheme != "https" or parsed.hostname != "docs.google.com":
         raise ValueError(
             "Only Google Sheets URLs are supported for --input-url.")
 
@@ -117,16 +121,28 @@ def google_sheets_csv_url(sheet_url: str, sheet_name: str) -> str:
         raise ValueError("Could not parse Google Sheet ID from --input-url.")
 
     sheet_id = match.group(1)
-    # Use the worksheet title directly, so callers can pass --sheet-name.
-    return f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet={sheet_name}"
+    # Standard CSV export preserves sparse X columns that GViz returns as blanks.
+    # Defaults are the worksheet IDs in AVSTAR_supplementary, not Excel sheet IDs.
+    default_gids = {"classificationtable": "1416168823", "emotionmapping": "1101269810"}
+    gid = sheet_gid if sheet_gid is not None else default_gids.get(sheet_name)
+    if gid is None or not re.fullmatch(r"[0-9]+", gid):
+        raise ValueError(f"Provide a numeric worksheet gid for {sheet_name!r}.")
+    query = urlencode({"format": "csv", "gid": gid})
+    return f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?{query}"
 
 
-def load_google_sheet_csv(sheet_url: str, sheet_name: str, pd: Any) -> Any:
-    csv_url = google_sheets_csv_url(sheet_url.strip(), sheet_name.strip())
+def load_google_sheet_csv(
+    sheet_url: str, sheet_name: str, pd: Any, sheet_gid: str | None = None,
+) -> Any:
+    csv_url = google_sheets_csv_url(sheet_url.strip(), sheet_name.strip(), sheet_gid)
     ssl_context = ssl.create_default_context(cafile=certifi.where())
-    with urllib.request.urlopen(csv_url, context=ssl_context) as response:
-        csv_data = response.read().decode("utf-8")
-    return pd.read_csv(StringIO(csv_data))
+    with urllib.request.urlopen(csv_url, context=ssl_context, timeout=60) as response:
+        csv_data = response.read().decode("utf-8-sig")
+    # Preserve literal text such as "NA"; empty cells are cleaned to null later.
+    df = pd.read_csv(StringIO(csv_data), keep_default_na=False)
+    if "Year" in df.columns:
+        df["Year"] = pd.to_numeric(df["Year"].replace("", None), errors="raise").astype("Int64")
+    return df
 
 
 def get_actual_column(df: Any, candidates: list[str]) -> str | None:
@@ -147,8 +163,9 @@ def load_emotion_assignments(
     sheet_url: str,
     sheet_name: str,
     pd: Any,
+    sheet_gid: str | None = None,
 ) -> dict[str, dict[str, str]]:
-    df = load_google_sheet_csv(sheet_url, sheet_name, pd)
+    df = load_google_sheet_csv(sheet_url, sheet_name, pd, sheet_gid)
     emotion_column = get_actual_column(
         df,
         ["Emotion", "Specific Emotion", "SpecificEmotionsCleaned", "name"],
@@ -327,6 +344,14 @@ def main(argv: list[str] | None = None) -> int:
             "(default: public/classtable_metadata.json, relative to the repository)."
         ),
     )
+    parser.add_argument(
+        "--sheet-gid", default=None,
+        help="Classification worksheet gid from its URL; defaults to the main classificationtable tab.",
+    )
+    parser.add_argument(
+        "--emotion-mapping-sheet-gid", default=None,
+        help="Emotion mapping worksheet gid from its URL; defaults to the main emotionmapping tab.",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -443,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
 
     try:
-        df = load_google_sheet_csv(args.input_url, args.sheet_name, pd)
+        df = load_google_sheet_csv(args.input_url, args.sheet_name, pd, args.sheet_gid)
     except Exception as e:
         print(
             "ERROR: Failed to load Google Sheet as CSV. Ensure the sheet is accessible "
@@ -458,6 +483,7 @@ def main(argv: list[str] | None = None) -> int:
             args.input_url,
             args.emotion_mapping_sheet_name,
             pd,
+            args.emotion_mapping_sheet_gid,
         )
     except Exception as e:
         print(

@@ -18,6 +18,14 @@ Copy this block and fill it in:
 ```
 
 ---
+## 2026-12-02 – Fix missing classification markers in the data export
+- **Who:** Elise
+- **Tool:** ChatGPT / Codex
+- **Purpose:** Investigate and fix categories showing zero papers despite having X markings in the source spreadsheet (issue #91).
+- **What the AI did:** Compared the original Google Sheet, its standard CSV export and the GViz export used by `scripts/classificationtable_to_json.py`. Found that GViz omitted sparse X markings, switched to standard CSV exports using worksheet IDs, preserved numeric years, and supported the updated Design Aesthetics column name. Regenerated the three affected JSON data files, added four regression tests in `scripts/tests/test_classification_export.py`, and updated `README.md`. Explained the cause, changes and future export workflow.
+- **What we did / verified:** I applied the patch locally and checked the corrected counts in the browser against the spreadsheet, including VLAT, Diary Study, Dashboard, Nudging and Elicitation. The AI compared all 6,888 exported classification field values with the direct source CSV, checked that all 84 paper identities were preserved and verified the individual emotion feature counts. All four regression tests and `git diff --check` passed. The website's counting logic was unchanged.
+- **Link:** [Issue #91](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/91)
+
 ## 2026-11-30 – Sort subcategory columns by number of papers
 - **Who:** Aimee Hong
 - **Tool:** Claude Code (Opus 5.5)

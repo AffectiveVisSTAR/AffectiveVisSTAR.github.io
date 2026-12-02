@@ -44,11 +44,22 @@ of the terminal's working directory. Explicit `--output*` arguments still overri
 these defaults; relative overrides are relative to the terminal's working directory.
 
 The sheet must be readable without signing in. Use `--input-url` to select a
-different Google Sheet, and `--help` to see all options.
+different Google Sheet, and `--help` to see all options. The exporter uses
+standard CSV downloads rather than GViz, which can omit sparse X markings.
+For another workbook or recreated tabs, pass `--sheet-gid` and
+`--emotion-mapping-sheet-gid` with the numeric `gid` values from each tab's URL.
+The default IDs target the main `classificationtable` and `emotionmapping` tabs;
+`--sheet-name` alone does not resolve a different worksheet ID.
 
 Review the generated changes and test Corpus and Emotions locally before committing
 the updated data. Push and deploy the changes to update the published site.
 Editing the sheet alone does not automatically refresh the site.
+
+Run exporter regression checks with:
+
+```bash
+python3 -m unittest discover -s scripts/tests
+```
 
 ## GitHub Pages
 
