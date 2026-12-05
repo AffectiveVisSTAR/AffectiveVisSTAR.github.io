@@ -18,6 +18,14 @@ Copy this block and fill it in:
 ```
 
 ---
+## 2026-12-05 – Add a shared navigation guide
+- **Who:** Elise
+- **Tool:** ChatGPT / Codex
+- **Purpose:** Explain how to use the website through the information button (issue #88).
+- **What the AI did:** Added a shared help dialog with guidance for Corpus, Emotions, searching, sorting, opening papers and moving or hiding panels. Moved `NavigationBar.tsx` from `components/corpus/` to `components/`, extracted the help into `components/NavigationHelp.tsx`, and updated the import in `app/layout.tsx`. Added native dialog behaviour for keyboard focus and Escape. Revised the guide into three short paragraphs after feedback.
+- **What we did / verified:** I tested the guide locally and shared screenshots, asked the group whether the help should differ between pages, and chose one shared overview based on their feedback. I asked for shorter prose instead of lists and removed the closing instructions. The AI ran TypeScript and ESLint checks during implementation; the final text-only revision passed ESLint. I reviewed the compact version in the browser.
+- **Link:** [Issue #88](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/88)
+
 ## 2026-12-02 – Fix missing classification markers in the data export
 - **Who:** Elise
 - **Tool:** ChatGPT / Codex
