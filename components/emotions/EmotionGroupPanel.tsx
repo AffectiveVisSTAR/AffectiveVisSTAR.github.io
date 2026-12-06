@@ -90,12 +90,14 @@ export default function EmotionGroupPanel({
     sortedGroups.has(subgroupKey(superGroup.id, originalGroups[index].id))
     || !isOrderedByCount(originalGroups[index].columns, articleCounts);
   const sourcePanel = superGroup.id === "sources";
-  const groupGap = sourcePanel ? 2 : GROUP_GAP;
+  const groupGap = sourcePanel ? 8 : GROUP_GAP;
   const panelGroupWidth = (group: { columns: string[] }) =>
     sourcePanel ? group.columns.length * COLUMN_WIDTH : groupWidth(group);
   // Used in every band (subgroup name, column names and rows) so they stay aligned.
   const widths = groups.map((group, index) => (
-    showsSortIcon(index) ? groupWidthWithIcon(group, panelGroupWidth(group)) : panelGroupWidth(group)
+    !sourcePanel && showsSortIcon(index)
+      ? groupWidthWithIcon(group, panelGroupWidth(group))
+      : panelGroupWidth(group)
   ));
   const [tooltip, setTooltip] = useState<{ description: string; x: number; y: number } | null>(null);
 
@@ -128,22 +130,27 @@ export default function EmotionGroupPanel({
       <header className="sticky top-0 z-10 rounded-t-md bg-white">
         <PanelTitleBar label={label} color={color} onCollapse={onCollapse} />
 
-        <div className="flex px-1" style={{ gap: groupGap, backgroundColor: tint(color, "66") }}>
-          {groups.map((group, index) => (
-            <SubgroupHeader
-              key={group.id}
-              label={group.label}
-              width={widths[index]}
-              sortable={!isOrderedByCount(originalGroups[index].columns, articleCounts)}
-              sorted={sortedGroups.has(subgroupKey(superGroup.id, group.id))}
-              onToggleSort={() => onToggleGroupSort(subgroupKey(superGroup.id, group.id))}
-              hoverBleed={groupGap / 2}
-            />
-          ))}
+        <div
+          className="flex w-full justify-center px-1"
+          style={{ backgroundColor: tint(color, "66") }}
+        >
+          <div className="flex w-fit" style={{ gap: groupGap }}>
+            {groups.map((group, index) => (
+              <SubgroupHeader
+                key={group.id}
+                label={group.label}
+                width={widths[index]}
+                sortable={!isOrderedByCount(originalGroups[index].columns, articleCounts)}
+                sorted={sortedGroups.has(subgroupKey(superGroup.id, group.id))}
+                onToggleSort={() => onToggleGroupSort(subgroupKey(superGroup.id, group.id))}
+                hoverBleed={groupGap / 2}
+              />
+            ))}
+          </div>
         </div>
 
         <div
-          className="flex border-b border-neutral-200 px-1"
+          className={`flex w-fit mx-auto border-b border-neutral-200 px-1 ${sourcePanel ? "justify-center" : ""}`}
           style={{ gap: groupGap, height: LABEL_HEIGHT }}
         >
           {groups.map((group, index) => (
@@ -190,7 +197,7 @@ export default function EmotionGroupPanel({
         </div>
       </header>
 
-      <table className="border-separate border-spacing-0">
+      <table className="w-full border-separate border-spacing-0">
         <caption className="sr-only">{label}: counts by emotion</caption>
         {rowGroups.map(({ category, rows }) => (
           <tbody key={category}>
@@ -201,7 +208,7 @@ export default function EmotionGroupPanel({
                 onMouseLeave={() => onHoverRow(null)}
               >
                 <td className={index === 0 ? "border-t border-slate-300 p-0" : "p-0"}>
-                  <div className="flex px-1" style={{ gap: groupGap, height: ROW_HEIGHT }}>
+                  <div className={`flex w-fit mx-auto px-1 ${sourcePanel ? "justify-center" : ""}`} style={{ gap: groupGap, height: ROW_HEIGHT }}>
                     {groups.map((group, index) => (
                       <div key={group.id} className="flex justify-center" style={{ width: widths[index] }}>
                         {group.columns.map((column) => {
