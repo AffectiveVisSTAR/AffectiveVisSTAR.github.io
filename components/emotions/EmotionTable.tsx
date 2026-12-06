@@ -151,7 +151,12 @@ export default function EmotionTable() {
         </div>
       </div>
       {selectedCell && (
-        <PaperPanel key={selectedCell.key} cell={selectedCell} metadata={tableData.metadata} onClose={() => setSelectedCell(null)} />
+        <PaperPanel
+          key={selectedCell.key}
+          cell={selectedCell}
+          metadata={tableData.metadata}
+          onClose={() => setSelectedCell(null)}
+        />
       )}
     </div>
   );

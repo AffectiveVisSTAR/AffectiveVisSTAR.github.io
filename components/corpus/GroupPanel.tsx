@@ -25,8 +25,10 @@ type GroupPanelProps = {
   onHoverRow: (rowId: string | null) => void;
   selectedRowId: string | null;
   onSelectPaper: (paper: Paper) => void;
+  selectedCategories: Set<string>;
+  onClickCategory: (column: string) => void;
+  onToggleCategory: (column: string) => void;
   sort: SortState;
-  onSort: (key: string) => void;
   onCollapse: () => void;
   sortedGroups: Set<string>;
   onToggleGroupSort: (key: string) => void;
@@ -34,7 +36,7 @@ type GroupPanelProps = {
 
 // One colored panel: a header with panel name, subgroups and rotated column names,
 // and below it one row of squares per paper.
-// Clicking a column name puts the papers marked in that column at the top.
+// Clicking a column name sorts by that category; Shift-clicking prioritizes selected categories together.
 // Clicking a subgroup name sorts its columns by number of papers, most papers first.
 // Clicking a row opens that paper in the side panel.
 export default function GroupPanel({
@@ -46,8 +48,10 @@ export default function GroupPanel({
   onHoverColumn,
   selectedRowId,
   onSelectPaper,
+  selectedCategories,
+  onClickCategory,
+  onToggleCategory,
   sort,
-  onSort,
   onCollapse,
   sortedGroups,
   onToggleGroupSort,
@@ -112,11 +116,18 @@ export default function GroupPanel({
                   <button
                     key={column}
                     type="button"
-                    onClick={() => onSort(column)}
+                    onClick={(event) => {
+                      if (event.shiftKey) {
+                        onToggleCategory(column);
+                      } else {
+                        onClickCategory(column);
+                      }
+                    }}
                     className={`group relative flex h-full shrink-0 cursor-pointer items-end justify-center py-1 hover:z-20 ${
-                      sort?.key === column ? "bg-neutral-200" : ""
+                      selectedCategories.has(column) || sort?.key === column ? "bg-neutral-200" : ""
                     }`}
                     style={{ width: COLUMN_WIDTH }}
+                    aria-pressed={selectedCategories.has(column)}
                     onMouseEnter={(event) => handleTooltipPointer(event, description)}
                     // onMouseMove={(event) => handleTooltipPointer(event, description)}
                     onMouseLeave={() => {
