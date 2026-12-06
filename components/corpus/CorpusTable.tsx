@@ -8,6 +8,7 @@ import GroupPanel from "./GroupPanel";
 import DraggablePanel from "./DraggablePanel";
 import useCollapsedPanels from "./useCollapsedPanels";
 import usePanelOrder from "./usePanelOrder";
+import useColumnOrder from "./useColumnOrder";
 import PaperColumn from "./PaperColumn";
 import PaperDetailPanel from "./PaperDetailPanel";
 
@@ -28,6 +29,12 @@ export default function CorpusTable() {
   const [sortedGroups, setSortedGroups] = useState<Set<string>>(new Set());
   const { collapsedPanels, togglePanel } = useCollapsedPanels();
   const panelOrder = usePanelOrder();
+  // A dragged column order replaces "sorted by number of papers" for that subgroup.
+  const columnOrder = useColumnOrder((key) => setSortedGroups((current) => {
+    const next = new Set(current);
+    next.delete(key);
+    return next;
+  }));
 
   useEffect(() => {
     Promise.all([loadPapers(), loadPaperMetadata()])
@@ -130,6 +137,7 @@ export default function CorpusTable() {
                   onCollapse={() => togglePanel(superGroup.id)}
                   sortedGroups={sortedGroups}
                   onToggleGroupSort={toggleGroupSort}
+                  columnOrder={columnOrder}
                 />
               )}
             </DraggablePanel>

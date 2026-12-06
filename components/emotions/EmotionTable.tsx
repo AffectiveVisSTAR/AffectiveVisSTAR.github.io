@@ -11,6 +11,7 @@ import CollapsedPanel from "../corpus/CollapsedPanel";
 import DraggablePanel from "../corpus/DraggablePanel";
 import useCollapsedPanels from "../corpus/useCollapsedPanels";
 import usePanelOrder from "../corpus/usePanelOrder";
+import useColumnOrder from "../corpus/useColumnOrder";
 import { groupKey, getVisibleEmotionGroups } from "@/lib/emotion-layout";
 
 // Loads the emotion data and places its panels in one scroll container.
@@ -31,6 +32,12 @@ export default function EmotionTable() {
   const [sortedColumnGroups, setSortedColumnGroups] = useState<Set<string>>(() => new Set());
   const { collapsedPanels, togglePanel } = useCollapsedPanels();
   const panelOrder = usePanelOrder();
+  // A dragged column order replaces "sorted by number of papers" for that subgroup.
+  const columnOrder = useColumnOrder((key) => setSortedColumnGroups((current) => {
+    const next = new Set(current);
+    next.delete(key);
+    return next;
+  }));
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
   const [hoveredColumnId, setHoveredColumnId] = useState<string | null>(null);
   const groups = useMemo(
@@ -142,6 +149,7 @@ export default function EmotionTable() {
                       onCollapse={() => togglePanel(superGroup.id)}
                       sortedGroups={sortedColumnGroups}
                       onToggleGroupSort={toggleColumnGroupSort}
+                      columnOrder={columnOrder}
                     />
                   )}
                 </DraggablePanel>

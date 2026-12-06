@@ -18,6 +18,8 @@ import {
 } from "../corpus/layout";
 import PanelTitleBar from "../corpus/PanelTitleBar";
 import SubgroupHeader, { subgroupKey } from "../corpus/SubgroupHeader";
+import DraggableColumnHeader from "../corpus/DraggableColumnHeader";
+import type { ColumnOrder } from "../corpus/useColumnOrder";
 
 type GroupPanelProps = {
   superGroup: SuperGroup;
@@ -32,6 +34,7 @@ type GroupPanelProps = {
   onCollapse: () => void;
   sortedGroups: Set<string>;
   onToggleGroupSort: (key: string) => void;
+  columnOrder: ColumnOrder;
 };
 
 // Fixed colour strength based on the number of unique papers.
@@ -61,6 +64,7 @@ function heatmapColor(hex: string, count: number, dimmed: boolean): string {
 
 // Corpus-style headers with numeric emotion counts shown as heatmap squares.
 // Clicking a subgroup name sorts its columns by number of papers, most papers first.
+// Dragging a column name moves the column within its subgroup.
 export default function EmotionGroupPanel({
   superGroup,
   groups: rowGroups,
@@ -74,11 +78,18 @@ export default function EmotionGroupPanel({
   onCollapse,
   sortedGroups,
   onToggleGroupSort,
+  columnOrder,
 }: GroupPanelProps) {
-  const { label, color, groups: originalGroups } = superGroup;
+  const { label, color, groups: defaultGroups } = superGroup;
+  // Columns in the order the user dragged them (or the default order).
+  const columnOrders = columnOrder.orders;
+  const originalGroups = useMemo(() => defaultGroups.map((group) => ({
+    ...group,
+    columns: columnOrders.get(subgroupKey(superGroup.id, group.id)) ?? group.columns,
+  })), [defaultGroups, columnOrders, superGroup.id]);
   const articleCounts = useMemo(() => new Map(
-    originalGroups.flatMap((group) => group.columns.map((column) => [column, countMarked(papers, column)] as const)),
-  ), [originalGroups, papers]);
+    defaultGroups.flatMap((group) => group.columns.map((column) => [column, countMarked(papers, column)] as const)),
+  ), [defaultGroups, papers]);
   // Sorted subgroups show their columns from most to fewest papers; ties keep the original order.
   const groups = useMemo(() => originalGroups.map((group) => (
     sortedGroups.has(subgroupKey(superGroup.id, group.id))
@@ -160,8 +171,14 @@ export default function EmotionGroupPanel({
                 const description = group.id === "emotion-linked-to" ? COLUMN_DESCRIPTIONS[column] : undefined;
 
                 return (
-                  <div
+                  <DraggableColumnHeader
                     key={column}
+                    groupKey={subgroupKey(superGroup.id, group.id)}
+                    column={column}
+                    shownColumns={group.columns}
+                    columnOrder={columnOrder}
+                  >
+                  <div
                     className="group relative flex h-full shrink-0 items-end justify-center py-1 hover:z-20"
                     style={{ width: COLUMN_WIDTH }}
                     onMouseEnter={(event) => handleTooltipPointer(event, description)}
@@ -190,6 +207,7 @@ export default function EmotionGroupPanel({
                       {columnLabel(column)}
                     </span>
                   </div>
+                  </DraggableColumnHeader>
                 );
               })}
             </div>
