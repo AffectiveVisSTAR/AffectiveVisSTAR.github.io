@@ -44,7 +44,7 @@ export default function NavigationHelp({ dialogRef }: NavigationHelpProps) {
             In <strong>Emotions by Everything</strong>, each row is an emotion or emotion group. Darker squares mean more matching papers. Hover over a square for its paper count, or click it to see the papers. Use Journal, Domain and Country in the paper panel to filter that list. The arrows beside emotion groups show or hide individual emotions.
           </p>
           <p>
-            In both tables, scroll sideways for more categories and down for more rows. Hover over category names for explanations, where available. Click « in a coloured header to hide a panel, and click the folded panel to reopen it. Drag the dotted handle to move a panel left or right.
+            In both tables, scroll sideways for more categories and down for more rows. Hover over category names for explanations, where available. Click « in a coloured header to hide a panel, and click the folded panel to reopen it. Drag the dotted handle to move a panel left or right, or drag a column name to move it within its group. Click a group name with ⇅ to sort its columns by number of papers.
           </p>
         </div>
       </dialog>
