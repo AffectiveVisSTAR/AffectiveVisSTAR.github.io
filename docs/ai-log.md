@@ -18,6 +18,14 @@ Copy this block and fill it in:
 ```
 
 ---
+## 2026-12-06 – Fix padding bug
+- **Who:** Jenny
+- **Tool:** ChatGPT
+- **Purpose:** Fix the padding/alignment bug in the 'Sources' panel in Emotions
+- **What the AI did:** ChatGPT helped me to explain which part of the code I needed to fix, and gave me a helping hand on what I needed to add in the different 'classnames' in `EmotionGroupPanel.tsx`. 
+- **What we did / verified:** I explained the bug, and how I would like it to look compared to the corpus table. I implemented the changes from ChatGPT and made adjustments so it appeared how I envisioned on the website. During the process I reviewed the changes, to see how it turned out. 
+- **Link:** [Issue #85](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/85)
+
 ## 2026-12-02 – Fix missing classification markers in the data export
 - **Who:** Elise
 - **Tool:** ChatGPT / Codex
