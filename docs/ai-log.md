@@ -25,6 +25,21 @@ Copy this block and fill it in:
 - **What the AI did:** ChatGPT helped me to explain which part of the code I needed to fix, and gave me a helping hand on what I needed to add in the different 'classnames' in `EmotionGroupPanel.tsx`. 
 - **What we did / verified:** I explained the bug, and how I would like it to look compared to the corpus table. I implemented the changes from ChatGPT and made adjustments so it appeared how I envisioned on the website. During the process I reviewed the changes, to see how it turned out. 
 - **Link:** [Issue #85](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/85)
+## 2026-12-06 – Move columns within their subgroup
+- **Who:** Aimee Hong
+- **Tool:** Claude Code (Opus 5.5)
+- **Purpose:** Let columns (e.g. "Engagement", "Trust") be dragged to a new place within their own subgroup, on both pages (issue #89).
+- **What the AI did:** Added `useColumnOrder.ts` (column order per subgroup, resets on reload) and `DraggableColumnHeader.tsx` (drag a column name, drop line, only within the same subgroup), and used them in `GroupPanel.tsx`, `EmotionGroupPanel.tsx`, `CorpusTable.tsx` and `EmotionTable.tsx`. Moving a column in a subgroup sorted by number of papers keeps the new order and turns the sorting off. Added a sentence about this and the ⇅ sorting to `NavigationHelp.tsx`. Ran lint and typecheck and tested the drag logic in the browser.
+- **What we did / verified:** I described the feature with a screenshot, answered the AI's questions (columns, not subgroups; both pages) and approved the plan. I tested it locally myself and checked that everything worked as it should. 
+- **Link:** [Issue #89](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/89)
+
+## 2026-12-05 – Add a shared navigation guide
+- **Who:** Elise
+- **Tool:** ChatGPT / Codex
+- **Purpose:** Explain how to use the website through the information button (issue #88).
+- **What the AI did:** Added a shared help dialog with guidance for Corpus, Emotions, searching, sorting, opening papers and moving or hiding panels. Moved `NavigationBar.tsx` from `components/corpus/` to `components/`, extracted the help into `components/NavigationHelp.tsx`, and updated the import in `app/layout.tsx`. Added native dialog behaviour for keyboard focus and Escape. Revised the guide into three short paragraphs after feedback.
+- **What we did / verified:** I tested the guide locally and shared screenshots, asked the group whether the help should differ between pages, and chose one shared overview based on their feedback. I asked for shorter prose instead of lists and removed the closing instructions. The AI ran TypeScript and ESLint checks during implementation; the final text-only revision passed ESLint. I reviewed the compact version in the browser.
+- **Link:** [Issue #88](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/88)
 
 ## 2026-12-02 – Fix missing classification markers in the data export
 - **Who:** Elise
