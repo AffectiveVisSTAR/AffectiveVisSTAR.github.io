@@ -18,6 +18,14 @@ Copy this block and fill it in:
 ```
 
 ---
+## 2026-12-06 – Add function to select multiple categories
+- **Who:** Jenny
+- **Tool:** Copilot
+- **Purpose:** Add the function to select mulitple categories across dimensions
+- **What the AI did:** Copilot helped implement the code in `CorpusTable.tsx` and `GroupPanel.tsx` based on my explanations on what I wanted in the Corpus table. I also asked Copilot to explain the changes made, and what they did. At the end Copilot ran a lint and built the project. 
+- **What we did / verified:** I applied the patches and reviewed the end result to see if there were any bugs or misunderstanding. This happened quite a lot so I had to make adjustment together with Copilot and give more explanations. With each patch applied, I tried to use 'shift' in the Corpus table to see if it worked as planned. Lastly, I ran the project and website locally to see that the final changes made worked as it should. 
+- **Link:** [Issue #86](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/86)
+- 
 ## 2026-12-06 – Fix padding bug
 - **Who:** Jenny
 - **Tool:** ChatGPT
@@ -25,6 +33,7 @@ Copy this block and fill it in:
 - **What the AI did:** ChatGPT helped me to explain which part of the code I needed to fix, and gave me a helping hand on what I needed to add in the different 'classnames' in `EmotionGroupPanel.tsx`. 
 - **What we did / verified:** I explained the bug, and how I would like it to look compared to the corpus table. I implemented the changes from ChatGPT and made adjustments so it appeared how I envisioned on the website. During the process I reviewed the changes, to see how it turned out. 
 - **Link:** [Issue #85](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/85)
+- 
 ## 2026-12-06 – Move columns within their subgroup
 - **Who:** Aimee Hong
 - **Tool:** Claude Code (Opus 5.5)

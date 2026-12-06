@@ -18,6 +18,7 @@ export default function CorpusTable() {
   const [papers, setPapers] = useState<Paper[]>([]);
   const [metadata, setMetadata] = useState<PaperMetadata[]>([]);
   const [selectedPaper, setSelectedPaper] = useState<Paper | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
   const [hoveredColumnId, setHoveredColumnId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,8 +63,38 @@ export default function CorpusTable() {
     });
   }
 
+  function toggleCategory(column: string) {
+    setSelectedCategories((current) => {
+      const next = new Set(current);
+      if (next.has(column)) next.delete(column);
+      else next.add(column);
+      return next;
+    });
+    setSort(null);
+  }
+
+  function clickCategory(column: string) {
+    const shouldDeselect = sort?.key === column && sort.direction === "desc";
+    setSelectedCategories((current) => {
+      if (!shouldDeselect) return new Set([column]);
+      const next = new Set(current);
+      next.delete(column);
+      return next;
+    });
+    setSort(nextSort(sort, column));
+  }
+
   // Every panel gets the same filtered and sorted list, so the rows stay lined up.
-  const visiblePapers = sortPapers(filterPapers(papers, query), sort);
+  const sortedPapers = sortPapers(filterPapers(papers, query), sort);
+  const selectedColumns = Array.from(selectedCategories);
+  const matchesSelectedCategories = (paper: Paper) =>
+    selectedColumns.some((category) => paper[category] === "X");
+  const visiblePapers = selectedCategories.size === 0 || sort !== null
+    ? sortedPapers
+    : [
+        ...sortedPapers.filter(matchesSelectedCategories),
+        ...sortedPapers.filter((paper) => !matchesSelectedCategories(paper)),
+      ];
   const selectedRowId = selectedPaper && selectedPaper.AuthorYear + selectedPaper["Paper Nickname"];
 
   return (
@@ -99,9 +130,10 @@ export default function CorpusTable() {
                   onHoverColumn={setHoveredColumnId}
                   selectedRowId={selectedRowId}
                   onSelectPaper={setSelectedPaper}
+                  selectedCategories={selectedCategories}
+                  onClickCategory={clickCategory}
+                  onToggleCategory={toggleCategory}
                   sort={sort}
-                  // Clicking a classification column cycles: marked papers first → marked papers last → no sorting.
-                  onSort={(key) => setSort(nextSort(sort, key))}
                   onCollapse={() => togglePanel(superGroup.id)}
                   sortedGroups={sortedGroups}
                   onToggleGroupSort={toggleGroupSort}

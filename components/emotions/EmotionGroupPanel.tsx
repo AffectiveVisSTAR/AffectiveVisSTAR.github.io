@@ -161,7 +161,7 @@ export default function EmotionGroupPanel({
         </div>
 
         <div
-          className={`flex w-fit mx-auto border-b border-neutral-200 px-1 ${sourcePanel ? "justify-center" : ""}`}
+          className={`mx-auto flex w-fit border-b border-neutral-200 px-1 ${sourcePanel ? "justify-center" : ""}`}
           style={{ gap: groupGap, height: LABEL_HEIGHT }}
         >
           {groups.map((group, index) => (
@@ -226,7 +226,7 @@ export default function EmotionGroupPanel({
                 onMouseLeave={() => onHoverRow(null)}
               >
                 <td className={index === 0 ? "border-t border-slate-300 p-0" : "p-0"}>
-                  <div className={`flex w-fit mx-auto px-1 ${sourcePanel ? "justify-center" : ""}`} style={{ gap: groupGap, height: ROW_HEIGHT }}>
+                  <div className={`mx-auto flex w-fit px-1 ${sourcePanel ? "justify-center" : ""}`} style={{ gap: groupGap, height: ROW_HEIGHT }}>
                     {groups.map((group, index) => (
                       <div key={group.id} className="flex justify-center" style={{ width: widths[index] }}>
                         {group.columns.map((column) => {
@@ -249,7 +249,6 @@ export default function EmotionGroupPanel({
                           );
                           const label = `${category}, ${row.name}, ${column}: ${count}`;
 
-                          // Only squares with papers open the side panel.
                           if (count === 0) {
                             return (
                               <div
