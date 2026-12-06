@@ -3,6 +3,7 @@ import { COLUMN_DESCRIPTIONS, columnLabel } from "@/lib/columns";
 import { countMarked, isFaded, isMarked, isOrderedByCount, sortColumnsByCount } from "@/lib/data";
 import type { Paper, SortState, SuperGroup } from "@/lib/types";
 import Cell from "./Cell";
+import DraggableColumnHeader from "./DraggableColumnHeader";
 import ColumnDescriptionTooltip from "./ColumnDescriptionTooltip";
 import {
   COLUMN_WIDTH,
@@ -15,6 +16,7 @@ import {
 } from "./layout";
 import PanelTitleBar from "./PanelTitleBar";
 import SubgroupHeader, { subgroupKey } from "./SubgroupHeader";
+import type { ColumnOrder } from "./useColumnOrder";
 
 type GroupPanelProps = {
   superGroup: SuperGroup;
@@ -30,6 +32,7 @@ type GroupPanelProps = {
   onCollapse: () => void;
   sortedGroups: Set<string>;
   onToggleGroupSort: (key: string) => void;
+  columnOrder: ColumnOrder;
 };
 
 // One colored panel: a header with panel name, subgroups and rotated column names,
@@ -37,6 +40,7 @@ type GroupPanelProps = {
 // Clicking a column name puts the papers marked in that column at the top.
 // Clicking a subgroup name sorts its columns by number of papers, most papers first.
 // Clicking a row opens that paper in the side panel.
+// Dragging a column name moves the column within its subgroup.
 export default function GroupPanel({
   superGroup,
   papers,
@@ -51,12 +55,19 @@ export default function GroupPanel({
   onCollapse,
   sortedGroups,
   onToggleGroupSort,
+  columnOrder,
 }: GroupPanelProps) {
-  const { label, color, groups: originalGroups } = superGroup;
+  const { label, color, groups: defaultGroups } = superGroup;
+  // Columns in the order the user dragged them (or the default order).
+  const columnOrders = columnOrder.orders;
+  const originalGroups = useMemo(() => defaultGroups.map((group) => ({
+    ...group,
+    columns: columnOrders.get(subgroupKey(superGroup.id, group.id)) ?? group.columns,
+  })), [defaultGroups, columnOrders, superGroup.id]);
   // Keep column totals cached while the hovered row changes.
   const articleCounts = useMemo(() => new Map(
-    originalGroups.flatMap((group) => group.columns.map((column) => [column, countMarked(papers, column)] as const)),
-  ), [originalGroups, papers]);
+    defaultGroups.flatMap((group) => group.columns.map((column) => [column, countMarked(papers, column)] as const)),
+  ), [defaultGroups, papers]);
   // Sorted subgroups show their columns from most to fewest papers; ties keep the original order.
   const groups = useMemo(() => originalGroups.map((group) => (
     sortedGroups.has(subgroupKey(superGroup.id, group.id))
@@ -109,8 +120,14 @@ export default function GroupPanel({
                 const description = group.id === "emotion-linked-to" ? COLUMN_DESCRIPTIONS[column] : undefined;
 
                 return (
-                  <button
+                  <DraggableColumnHeader
                     key={column}
+                    groupKey={subgroupKey(superGroup.id, group.id)}
+                    column={column}
+                    shownColumns={group.columns}
+                    columnOrder={columnOrder}
+                  >
+                  <button
                     type="button"
                     onClick={() => onSort(column)}
                     className={`group relative flex h-full shrink-0 cursor-pointer items-end justify-center py-1 hover:z-20 ${
@@ -149,6 +166,7 @@ export default function GroupPanel({
                       {columnLabel(column)}
                     </span>
                   </button>
+                  </DraggableColumnHeader>
                 );
               })}
             </div>
