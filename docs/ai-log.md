@@ -18,6 +18,14 @@ Copy this block and fill it in:
 ```
 
 ---
+## 2026-12-09 – Fix sort order when shift-selecting categories
+- **Who:** Aimee Hong
+- **Tool:** Claude Code (Opus 5.5)
+- **Purpose:** Fix the order when several categories are shift-selected in the Corpus table (follow-up to issue #86). Papers that have all the selected categories should come first, then those with the first clicked category, then the second.
+- **What the AI did:** Added `sortBySelectedCategories` and extended `isFaded` in `lib/data.ts`, and used them in `CorpusTable.tsx`, `GroupPanel.tsx` and `PaperColumn.tsx`. Papers with the most selected categories come first; on a tie the category clicked first wins. Papers with none of them are faded. Added a sentence about Shift-click to `NavigationHelp.tsx`. Ran lint and typecheck and checked the order in the browser with two and three categories.
+- **What we did / verified:** I explained how the sorting should work and chose the order for three or more categories (most matches first) and that unmatched papers should be faded. I tested it locally myself.
+- **Link:** [Issue #86](https://github.com/AffectiveVisSTAR/AffectiveVisSTAR.github.io/issues/86)
+
 ## 2026-12-06 – Add function to select multiple categories
 - **Who:** Jenny
 - **Tool:** Copilot

@@ -38,7 +38,7 @@ export default function NavigationHelp({ dialogRef }: NavigationHelpProps) {
         </div>
         <div className="space-y-4 px-6 py-5 text-sm leading-relaxed">
           <p id="navigation-help-intro">
-            Use the links at the top to switch between the tables. In <strong>Corpus Classification Table</strong>, each row is a paper and coloured squares show its categories. Search by author, year or paper nickname, then click a row to read its details. Click column names to change the order.
+            Use the links at the top to switch between the tables. In <strong>Corpus Classification Table</strong>, each row is a paper and coloured squares show its categories. Search by author, year or paper nickname, then click a row to read its details. Click column names to change the order. Shift-click more column names to combine them: papers with the most of the chosen categories come first, and on a tie the column you clicked first wins.
           </p>
           <p>
             In <strong>Emotions by Everything</strong>, each row is an emotion or emotion group. Darker squares mean more matching papers. Hover over a square for its paper count, or click it to see the papers. Use Journal, Domain and Country in the paper panel to filter that list. The arrows beside emotion groups show or hide individual emotions.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { filterPapers, findPaperMetadata, loadPaperMetadata, loadPapers, nextSort, sortPapers } from "@/lib/data";
+import { filterPapers, findPaperMetadata, loadPaperMetadata, loadPapers, nextSort, sortBySelectedCategories, sortPapers } from "@/lib/data";
 import type { Paper, PaperMetadata, SortState } from "@/lib/types";
 import CollapsedPanel from "./CollapsedPanel";
 import GroupPanel from "./GroupPanel";
@@ -86,15 +86,10 @@ export default function CorpusTable() {
 
   // Every panel gets the same filtered and sorted list, so the rows stay lined up.
   const sortedPapers = sortPapers(filterPapers(papers, query), sort);
-  const selectedColumns = Array.from(selectedCategories);
-  const matchesSelectedCategories = (paper: Paper) =>
-    selectedColumns.some((category) => paper[category] === "X");
-  const visiblePapers = selectedCategories.size === 0 || sort !== null
+  // Shift-selected categories: a Set keeps insertion order, so this is the click order.
+  const visiblePapers = sort !== null
     ? sortedPapers
-    : [
-        ...sortedPapers.filter(matchesSelectedCategories),
-        ...sortedPapers.filter((paper) => !matchesSelectedCategories(paper)),
-      ];
+    : sortBySelectedCategories(sortedPapers, Array.from(selectedCategories));
   const selectedRowId = selectedPaper && selectedPaper.AuthorYear + selectedPaper["Paper Nickname"];
 
   return (
@@ -108,6 +103,7 @@ export default function CorpusTable() {
             selectedRowId={selectedRowId}
             onSelectPaper={setSelectedPaper}
             sort={sort}
+            selectedCategories={selectedCategories}
             onSort={(key) => setSort(nextSort(sort, key))}
             query={query}
             onQueryChange={setQuery}
