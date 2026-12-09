@@ -69,13 +69,41 @@ export function isMarked(paper: Paper, key: string): boolean {
   return paper[key] === "X";
 }
 
-// True if the table is sorted by a classification column that the paper is not marked in.
-export function isFaded(paper: Paper, sort: SortState): boolean {
+// True if the table is sorted by a classification column that the paper is not marked in,
+// or if categories are Shift-selected and the paper is marked in none of them.
+export function isFaded(paper: Paper, sort: SortState, selectedCategories?: Set<string>): boolean {
+  if (sort === null) {
+    return selectedCategories !== undefined
+      && selectedCategories.size > 0
+      && ![...selectedCategories].some((category) => isMarked(paper, category));
+  }
   return (
-    sort !== null &&
     !METADATA_COLUMNS.some(({ key }) => key === sort.key) &&
     !isMarked(paper, sort.key)
   );
+}
+
+// Papers ordered by the Shift-selected categories (given in click order).
+// Papers marked in more of the categories come first. On a tie, the category clicked
+// earliest decides: with A, B, C selected the order is ABC, AB, AC, BC, A, B, C, the rest.
+// The sort is stable, so papers that are still equal keep their original order.
+export function sortBySelectedCategories(papers: Paper[], categories: string[]): Paper[] {
+  if (categories.length === 0) {
+    return papers;
+  }
+  const marks = new Map(papers.map((paper) => [paper, categories.map((category) => isMarked(paper, category))]));
+  const matchCount = (paper: Paper) => marks.get(paper)!.filter(Boolean).length;
+
+  return [...papers].sort((a, b) => {
+    const byCount = matchCount(b) - matchCount(a);
+    if (byCount !== 0) {
+      return byCount;
+    }
+    const aMarks = marks.get(a)!;
+    const bMarks = marks.get(b)!;
+    const first = aMarks.findIndex((marked, index) => marked !== bMarks[index]);
+    return first === -1 ? 0 : Number(bMarks[first]) - Number(aMarks[first]);
+  });
 }
 
 // Number of papers marked in a column.

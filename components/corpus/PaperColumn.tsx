@@ -17,6 +17,7 @@ type PaperColumnProps = {
   selectedRowId: string | null;
   onSelectPaper: (paper: Paper) => void;
   sort: SortState;
+  selectedCategories: Set<string>;
   onSort: (key: MetadataKey) => void;
   query: string;
   onQueryChange: (query: string) => void;
@@ -33,6 +34,7 @@ export default function PaperColumn({
   selectedRowId,
   onSelectPaper,
   sort,
+  selectedCategories,
   onSort,
   query,
   onQueryChange,
@@ -110,7 +112,7 @@ export default function PaperColumn({
               height: ROW_HEIGHT,
               fontWeight: hoveredRowId === paper.AuthorYear + paper["Paper Nickname"] ? 700 : undefined,
               // Papers not marked in the sorted column stay faded; other rows fade while hovering.
-              opacity: isFaded(paper, sort)
+              opacity: isFaded(paper, sort, selectedCategories)
                 ? 0.4
                 : hoveredRowId !== null && hoveredRowId !== paper.AuthorYear + paper["Paper Nickname"] ? 0.6 : 1,
             }}

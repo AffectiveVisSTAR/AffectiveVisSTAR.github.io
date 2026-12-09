@@ -39,7 +39,8 @@ type GroupPanelProps = {
 
 // One colored panel: a header with panel name, subgroups and rotated column names,
 // and below it one row of squares per paper.
-// Clicking a column name sorts by that category; Shift-clicking prioritizes selected categories together.
+// Clicking a column name sorts by that category. Shift-clicking selects more categories: papers marked in
+// the most of them come first, and on a tie the category clicked first wins.
 // Clicking a subgroup name sorts its columns by number of papers, most papers first.
 // Clicking a row opens that paper in the side panel.
 // Dragging a column name moves the column within its subgroup.
@@ -189,7 +190,7 @@ export default function GroupPanel({
         {papers.map((paper) => (
           <div
             key={paper.AuthorYear + paper["Paper Nickname"]}
-            className={`flex cursor-pointer ${isFaded(paper, sort) ? "opacity-40" : ""} ${
+            className={`flex cursor-pointer ${isFaded(paper, sort, selectedCategories) ? "opacity-40" : ""} ${
               selectedRowId === paper.AuthorYear + paper["Paper Nickname"] ? "bg-neutral-200" : ""
             }`}
             onClick={() => onSelectPaper(paper)}
